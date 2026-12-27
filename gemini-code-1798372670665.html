@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manajemen Data Inventaris</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --danger: #dc2626;
+      --danger-hover: #b91c1c;
+      --danger-soft: #fef2f2;
+      --success: #15803d;
+      --warning-bg: #fffbeb;
+      --warning-border: #fcd34d;
+      --warning-text: #92400e;
+      --radius: 10px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 1.5rem;
+      letter-spacing: -0.02em;
+    }
+
+    .header p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Banner peringatan konfigurasi */
+    .banner {
+      background: var(--warning-bg);
+      border: 1px solid var(--warning-border);
+      color: var(--warning-text);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      margin-bottom: 20px;
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    .banner code {
+      background: rgba(146, 64, 14, 0.1);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.85em;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+      font-family: inherit;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-outline:hover:not(:disabled) { background: #f1f5f9; }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+    .btn-danger:hover:not(:disabled) { background: var(--danger-hover); }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 0.8rem;
+      border-radius: 6px;
+    }
+
+    .btn-danger-ghost {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+    .btn-danger-ghost:hover:not(:disabled) { background: #fee2e2; }
+
+    /* KPI Cards */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    /* Card & Toolbar */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      color: var(--text);
+      background: #fff;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .toolbar .search-box { flex: 1 1 240px; }
+    .toolbar .filter-box { flex: 0 1 200px; }
+
+    /* Table */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 760px;
+      font-size: 0.875rem;
+    }
+
+    thead th {
+      text-align: left;
+      padding: 11px 16px;
+      background: #f8fafc;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    tbody td {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: #f8fafc; }
+
+    .text-right { text-align: right; }
+    .cell-id {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .cell-name { font-weight: 600; }
+    .cell-note {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+      max-width: 260px;
+      word-break: break-word;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      background: var(--primary-soft);
+      color: var(--primary);
+      white-space: nowrap;
+    }
+
+    .actions {
+      display: flex;
+      gap: 6px;
+      justify-content: flex-end;
+      white-space: nowrap;
+    }
+
+    .state-cell {
+      text-align: center;
+      padding: 40px 16px !important;
+      color: var(--muted);
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 2.5px solid var(--border);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      vertical-align: middle;
+      margin-right: 8px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border-radius: 12px;
+      width: 100%;
+      max-width: 480px;
+      box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.15);
+      overflow: hidden;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 1.1rem;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 1.4rem;
+      line-height: 1;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 2px 6px;
+    }
+
+    .modal-body {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 500;
+      margin-bottom: 5px;
+      color: var(--text);
+    }
+
+    .field .req { color: var(--danger); }
+
+    .textarea { resize: vertical; min-height: 68px; }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      background: #f8fafc;
+    }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 100;
+    }
+
+    .toast {
+      background: var(--text);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2);
+      max-width: 340px;
+    }
+    .toast.success { background: var(--success); }
+    .toast.error { background: var(--danger); }
+
+    /* Responsive */
+    @media (max-width: 640px) {
+      .stats { grid-template-columns: 1fr; }
+      .form-row { grid-template-columns: 1fr; }
+      .header-actions { width: 100%; }
+      .header-actions .btn { flex: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div>
+        <h1>Manajemen Data Inventaris</h1>
+        <p>Google Spreadsheet · Google Apps Script · GitHub Pages</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-outline" id="btnRefresh" type="button">Muat Ulang</button>
+        <button class="btn btn-primary" id="btnAdd" type="button">+ Tambah Data</button>
+      </div>
+    </header>
+
+    <div class="banner" id="configBanner">
+      <strong>Belum terhubung ke Apps Script:</strong> Ganti nilai <code>API_URL</code> di dalam file <code>index.html</code> dengan URL deployment Web App Google Apps Script Anda (akhiran <code>/exec</code>).
+    </div>
+
+    <section class="stats">
+      <div class="stat-card">
+        <div class="stat-label">Total Jenis Barang</div>
+        <div class="stat-value" id="statTypes">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total Unit Stok</div>
+        <div class="stat-value" id="statUnits">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total Nilai Inventaris</div>
+        <div class="stat-value" id="statValue">Rp 0</div>
+      </div>
+    </section>
+
+    <main class="card">
+      <div class="toolbar">
+        <div class="search-box">
+          <input type="search" id="searchInput" class="input" placeholder="Cari ID, nama barang, kategori, atau catatan..." />
+        </div>
+        <div class="filter-box">
+          <select id="categoryFilter" class="select">
+            <option value="">Semua Kategori</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Nama Barang</th>
+              <th>Kategori</th>
+              <th class="text-right">Jumlah</th>
+              <th class="text-right">Harga Satuan</th>
+              <th class="text-right">Subtotal</th>
+              <th>Diperbarui</th>
+              <th class="text-right">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody">
+            <tr><td colspan="8" class="state-cell">Menyiapkan aplikasi...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal Tambah / Edit -->
+  <div class="modal-backdrop" id="itemModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modalTitle">Tambah Data</h2>
+        <button class="modal-close" type="button" data-close="itemModal" aria-label="Tutup">&times;</button>
+      </div>
+      <form id="itemForm">
+        <div class="modal-body">
+          <input type="hidden" id="fieldId" />
+
+          <div class="field">
+            <label for="fieldNama">Nama Barang <span class="req">*</span></label>
+            <input type="text" id="fieldNama" class="input" required placeholder="Contoh: Keyboard Mekanikal" />
+          </div>
+
+          <div class="field">
+            <label for="fieldKategori">Kategori</label>
+            <input type="text" id="fieldKategori" class="input" list="kategoriList" placeholder="Contoh: Elektronik" />
+            <datalist id="kategoriList">
+              <option value="Elektronik"></option>
+              <option value="Alat Tulis"></option>
+              <option value="Peralatan"></option>
+              <option value="Konsumsi"></option>
+              <option value="Lainnya"></option>
+            </datalist>
+          </div>
+
+          <div class="form-row">
+            <div class="field">
+              <label for="fieldJumlah">Jumlah <span class="req">*</span></label>
+              <input type="number" id="fieldJumlah" class="input" min="0" step="1" required value="1" />
+            </div>
+            <div class="field">
+              <label for="fieldHarga">Harga Satuan (Rp) <span class="req">*</span></label>
+              <input type="number" id="fieldHarga" class="input" min="0" step="1" required value="0" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="fieldCatatan">Catatan</label>
+            <textarea id="fieldCatatan" class="textarea" placeholder="Lokasi rak, kondisi, atau keterangan tambahan"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close="itemModal">Batal</button>
+          <button type="submit" class="btn btn-primary" id="btnSave">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Konfirmasi Hapus -->
+  <div class="modal-backdrop" id="deleteModal" role="dialog" aria-modal="true" aria-labelledby="deleteTitle">
+    <div class="modal" style="max-width: 400px;">
+      <div class="modal-header">
+        <h2 id="deleteTitle">Hapus Data</h2>
+        <button class="modal-close" type="button" data-close="deleteModal" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin: 0; font-size: 0.92rem;">
+          Yakin ingin menghapus <strong id="deleteItemName"></strong> (<span id="deleteItemId" class="cell-id"></span>)? Tindakan ini akan langsung menghapus baris di Google Spreadsheet.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" data-close="deleteModal">Batal</button>
+        <button type="button" class="btn btn-danger" id="btnConfirmDelete">Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <script>
+    // =========================================================================
+    // KONFIGURASI: Ganti URL di bawah dengan URL Web App Google Apps Script Anda
+    // =========================================================================
+    const API_URL = 'PASTE_URL_WEB_APP_GAS_DI_SINI';
+
+    let items = [];
+    let pendingDeleteId = null;
+
+    const el = {
+      configBanner: document.getElementById('configBanner'),
+      btnRefresh: document.getElementById('btnRefresh'),
+      btnAdd: document.getElementById('btnAdd'),
+      searchInput: document.getElementById('searchInput'),
+      categoryFilter: document.getElementById('categoryFilter'),
+      tableBody: document.getElementById('tableBody'),
+      statTypes: document.getElementById('statTypes'),
+      statUnits: document.getElementById('statUnits'),
+      statValue: document.getElementById('statValue'),
+      itemModal: document.getElementById('itemModal'),
+      modalTitle: document.getElementById('modalTitle'),
+      itemForm: document.getElementById('itemForm'),
+      fieldId: document.getElementById('fieldId'),
+      fieldNama: document.getElementById('fieldNama'),
+      fieldKategori: document.getElementById('fieldKategori'),
+      fieldJumlah: document.getElementById('fieldJumlah'),
+      fieldHarga: document.getElementById('fieldHarga'),
+      fieldCatatan: document.getElementById('fieldCatatan'),
+      btnSave: document.getElementById('btnSave'),
+      deleteModal: document.getElementById('deleteModal'),
+      deleteItemName: document.getElementById('deleteItemName'),
+      deleteItemId: document.getElementById('deleteItemId'),
+      btnConfirmDelete: document.getElementById('btnConfirmDelete'),
+      toastWrap: document.getElementById('toastWrap')
+    };
+
+    function isConfigured() {
+      return API_URL.startsWith('https://script.google.com/') && !API_URL.includes('PASTE_URL');
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatNumber(n) {
+      return new Intl.NumberFormat('id-ID').format(Number(n) || 0);
+    }
+
+    function formatRupiah(n) {
+      return new Intl.NumberFormat('id-ID', {
+        style: 'currency',
+        currency: 'IDR',
+        maximumFractionDigits: 0
+      }).format(Number(n) || 0);
+    }
+
+    function formatDate(iso) {
+      if (!iso) return '-';
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return escapeHtml(iso);
+      return new Intl.DateTimeFormat('id-ID', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      }).format(d);
+    }
+
+    function showToast(message, type = 'success') {
+      const div = document.createElement('div');
+      div.className = `toast ${type}`;
+      div.textContent = message;
+      el.toastWrap.appendChild(div);
+      setTimeout(() => div.remove(), 3500);
+    }
+
+    function openModal(modal) {
+      modal.classList.add('open');
+    }
+
+    function closeModal(modal) {
+      modal.classList.remove('open');
+    }
+
+    // ---- API Helpers ----
+    async function fetchAllData() {
+      if (!isConfigured()) {
+        el.configBanner.style.display = 'block';
+        el.btnAdd.disabled = true;
+        el.btnRefresh.disabled = true;
+        el.tableBody.innerHTML = '<tr><td colspan="8" class="state-cell">Isi variabel <code>API_URL</code> terlebih dahulu untuk mulai memuat data.</td></tr>';
+        return;
+      }
+
+      el.tableBody.innerHTML = '<tr><td colspan="8" class="state-cell"><span class="spinner"></span>Memuat data dari Spreadsheet...</td></tr>';
+      el.btnRefresh.disabled = true;
+
+      try {
+        // Query timestamp (?t=...) untuk mencegah cache tanpa memicu header CORS preflight
+        const res = await fetch(`${API_URL}?action=read&t=${Date.now()}`, { method: 'GET' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        const json = await res.json();
+        if (json.status !== 'success') {
+          throw new Error(json.message || 'Gagal membaca data dari server.');
+        }
+
+        items = Array.isArray(json.data) ? json.data : [];
+        items.sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)));
+        refreshCategoryOptions();
+        render();
+      } catch (err) {
+        el.tableBody.innerHTML = `<tr><td colspan="8" class="state-cell" style="color: var(--danger);">Gagal memuat data: ${escapeHtml(err.message)}</td></tr>`;
+        showToast(`Gagal memuat: ${err.message}`, 'error');
+      } finally {
+        el.btnRefresh.disabled = false;
+      }
+    }
+
+    async function apiPost(payload) {
+      // Gunakan text/plain agar browser tidak mengirim preflight OPTIONS ke Apps Script
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+      const json = await res.json();
+      if (json.status !== 'success') {
+        throw new Error(json.message || 'Terjadi kesalahan pada server.');
+      }
+      return json;
+    }
+
+    // ---- Rendering ----
+    function refreshCategoryOptions() {
+      const current = el.categoryFilter.value;
+      const categories = [...new Set(items.map(i => i.kategori).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'id'));
+
+      el.categoryFilter.innerHTML = '<option value="">Semua Kategori</option>' +
+        categories.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+
+      if (categories.includes(current)) {
+        el.categoryFilter.value = current;
+      }
+    }
+
+    function getFilteredItems() {
+      const q = el.searchInput.value.trim().toLowerCase();
+      const cat = el.categoryFilter.value;
+
+      return items.filter(item => {
+        if (cat && item.kategori !== cat) return false;
+        if (!q) return true;
+        return [item.id, item.nama, item.kategori, item.catatan]
+          .some(val => String(val || '').toLowerCase().includes(q));
+      });
+    }
+
+    function render() {
+      const filtered = getFilteredItems();
+
+      // KPI berdasarkan seluruh data
+      const totalUnits = items.reduce((sum, i) => sum + (Number(i.jumlah) || 0), 0);
+      const totalValue = items.reduce((sum, i) => sum + (Number(i.jumlah) || 0) * (Number(i.harga) || 0), 0);
+
+      el.statTypes.textContent = formatNumber(items.length);
+      el.statUnits.textContent = formatNumber(totalUnits);
+      el.statValue.textContent = formatRupiah(totalValue);
+
+      if (filtered.length === 0) {
+        const msg = items.length === 0
+          ? 'Belum ada data di Spreadsheet. Klik "+ Tambah Data" untuk memulai.'
+          : 'Tidak ada data yang cocok dengan pencarian atau filter.';
+        el.tableBody.innerHTML = `<tr><td colspan="8" class="state-cell">${msg}</td></tr>`;
+        return;
+      }
+
+      el.tableBody.innerHTML = filtered.map(item => {
+        const subtotal = (Number(item.jumlah) || 0) * (Number(item.harga) || 0);
+        const noteHtml = item.catatan ? `<div class="cell-note">${escapeHtml(item.catatan)}</div>` : '';
+
+        return `
+          <tr>
+            <td class="cell-id">${escapeHtml(item.id)}</td>
+            <td>
+              <div class="cell-name">${escapeHtml(item.nama)}</div>
+              ${noteHtml}
+            </td>
+            <td><span class="badge">${escapeHtml(item.kategori || 'Umum')}</span></td>
+            <td class="text-right">${formatNumber(item.jumlah)}</td>
+            <td class="text-right">${formatRupiah(item.harga)}</td>
+            <td class="text-right">${formatRupiah(subtotal)}</td>
+            <td style="white-space: nowrap; color: var(--muted); font-size: 0.8rem;">${formatDate(item.updatedAt)}</td>
+            <td>
+              <div class="actions">
+                <button type="button" class="btn btn-outline btn-sm btn-edit" data-id="${escapeHtml(item.id)}">Edit</button>
+                <button type="button" class="btn btn-danger-ghost btn-sm btn-delete" data-id="${escapeHtml(item.id)}">Hapus</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // ---- Modal Actions ----
+    function openCreateModal() {
+      el.modalTitle.textContent = 'Tambah Data';
+      el.itemForm.reset();
+      el.fieldId.value = '';
+      el.fieldJumlah.value = 1;
+      el.fieldHarga.value = 0;
+      openModal(el.itemModal);
+      el.fieldNama.focus();
+    }
+
+    function openEditModal(id) {
+      const item = items.find(i => i.id === id);
+      if (!item) return;
+
+      el.modalTitle.textContent = 'Edit Data';
+      el.fieldId.value = item.id;
+      el.fieldNama.value = item.nama;
+      el.fieldKategori.value = item.kategori;
+      el.fieldJumlah.value = item.jumlah;
+      el.fieldHarga.value = item.harga;
+      el.fieldCatatan.value = item.catatan;
+      openModal(el.itemModal);
+      el.fieldNama.focus();
+    }
+
+    function openDeleteModal(id) {
+      const item = items.find(i => i.id === id);
+      if (!item) return;
+
+      pendingDeleteId = id;
+      el.deleteItemName.textContent = item.nama;
+      el.deleteItemId.textContent = item.id;
+      openModal(el.deleteModal);
+    }
+
+    // ---- Events ----
+    el.btnRefresh.addEventListener('click', fetchAllData);
+    el.btnAdd.addEventListener('click', openCreateModal);
+    el.searchInput.addEventListener('input', render);
+    el.categoryFilter.addEventListener('change', render);
+
+    el.tableBody.addEventListener('click', (e) => {
+      const editBtn = e.target.closest('.btn-edit');
+      if (editBtn) return openEditModal(editBtn.dataset.id);
+
+      const delBtn = e.target.closest('.btn-delete');
+      if (delBtn) return openDeleteModal(delBtn.dataset.id);
+    });
+
+    el.itemForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = el.fieldId.value.trim();
+      const isEdit = Boolean(id);
+
+      const payload = {
+        action: isEdit ? 'update' : 'create',
+        nama: el.fieldNama.value.trim(),
+        kategori: el.fieldKategori.value.trim() || 'Umum',
+        jumlah: Number(el.fieldJumlah.value),
+        harga: Number(el.fieldHarga.value),
+        catatan: el.fieldCatatan.value.trim()
+      };
+      if (isEdit) payload.id = id;
+
+      el.btnSave.disabled = true;
+      el.btnSave.textContent = 'Menyimpan...';
+
+      try {
+        const res = await apiPost(payload);
+        if (isEdit) {
+          const idx = items.findIndex(i => i.id === id);
+          if (idx !== -1) items[idx] = res.data;
+        } else {
+          items.unshift(res.data);
+        }
+
+        items.sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)));
+        refreshCategoryOptions();
+        render();
+        closeModal(el.itemModal);
+        showToast(res.message || 'Data tersimpan.', 'success');
+      } catch (err) {
+        showToast(`Gagal menyimpan: ${err.message}`, 'error');
+      } finally {
+        el.btnSave.disabled = false;
+        el.btnSave.textContent = 'Simpan';
+      }
+    });
+
+    el.btnConfirmDelete.addEventListener('click', async () => {
+      if (!pendingDeleteId) return;
+
+      el.btnConfirmDelete.disabled = true;
+      el.btnConfirmDelete.textContent = 'Menghapus...';
+
+      try {
+        const res = await apiPost({ action: 'delete', id: pendingDeleteId });
+        items = items.filter(i => i.id !== pendingDeleteId);
+        pendingDeleteId = null;
+        refreshCategoryOptions();
+        render();
+        closeModal(el.deleteModal);
+        showToast(res.message || 'Data dihapus.', 'success');
+      } catch (err) {
+        showToast(`Gagal menghapus: ${err.message}`, 'error');
+      } finally {
+        el.btnConfirmDelete.disabled = false;
+        el.btnConfirmDelete.textContent = 'Hapus';
+      }
+    });
+
+    document.querySelectorAll('[data-close]').forEach(btn => {
+      btn.addEventListener('click', () => closeModal(document.getElementById(btn.dataset.close)));
+    });
+
+    document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) closeModal(backdrop);
+      });
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeModal(el.itemModal);
+        closeModal(el.deleteModal);
+      }
+    });
+
+    fetchAllData();
+  </script>
+</body>
+</html>
